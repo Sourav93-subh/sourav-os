@@ -2,7 +2,7 @@
 
 > A macOS-inspired interactive portfolio operating system built entirely in a single HTML file.
 
-[![Live Demo](https://img.shields.io/badge/Live-Demo-0a84ff?style=for-the-badge&logo=vercel&logoColor=white)](https://sourav-os.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-0a84ff?style=for-the-badge&logo=vercel&logoColor=white)](https://sourav-os-git-main-sourav93-subhs-projects.vercel.app/)
 [![GitHub](https://img.shields.io/badge/GitHub-Sourav93--subh-24292e?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Sourav93-subh/sourav-os)
 
 ---
