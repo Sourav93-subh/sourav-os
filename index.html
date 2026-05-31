@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta property="og:title" content="Sourav Subham — Portfolio OS"/>
+  <meta property="og:description" content="A macOS-inspired interactive portfolio OS. Software &amp; ML Engineer."/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>S</text></svg>"/>
+  <title>Sourav OS — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ============================================
+   SOURAV OS — macOS-inspired Portfolio OS
+   ============================================ */
+:root{
+  --bg:#1c1c1e;
+  --bg2:#2c2c2e;
+  --bg3:#3a3a3c;
+  --surface:rgba(44,44,46,0.92);
+  --surface2:rgba(58,58,60,0.85);
+  --glass:rgba(255,255,255,0.08);
+  --glass2:rgba(255,255,255,0.12);
+  --border:rgba(255,255,255,0.1);
+  --border2:rgba(255,255,255,0.18);
+  --text:#f5f5f7;
+  --text2:#a1a1a6;
+  --text3:#636366;
+  --blue:#0a84ff;
+  --blue2:#007aff;
+  --cyan:#32ade6;
+  --green:#30d158;
+  --orange:#ff9f0a;
+  --red:#ff453a;
+  --purple:#bf5af2;
+  --pink:#ff375f;
+  --yellow:#ffd60a;
+  --grad:linear-gradient(135deg,#0a84ff,#bf5af2);
+  --dock-bg:rgba(255,255,255,0.12);
+  --shadow:0 24px 80px rgba(0,0,0,0.7);
+  --shadow2:0 8px 32px rgba(0,0,0,0.5);
+  --blur:blur(24px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif;background:#000;color:var(--text);}
+button{background:none;border:none;cursor:pointer;color:inherit;font:inherit;}
+a{color:inherit;text-decoration:none;}
+input,textarea{background:none;border:none;outline:none;color:inherit;font:inherit;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:3px;}
+
+/* ──── BOOT SCREEN ──── */
+#boot{
+  position:fixed;inset:0;background:#000;z-index:99999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3rem;
+  transition:opacity .8s ease;
+}
+.boot-logo{
+  width:80px;height:80px;
+  background:var(--grad);
+  border-radius:22px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;font-weight:700;color:#fff;
+  box-shadow:0 0 60px rgba(10,132,255,.4);
+  animation:bootPulse 2s ease infinite;
+}
+@keyframes bootPulse{0%,100%{box-shadow:0 0 60px rgba(10,132,255,.4);}50%{box-shadow:0 0 100px rgba(191,90,242,.6);}}
+.boot-bar{width:200px;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;}
+.boot-fill{height:100%;background:var(--grad);border-radius:2px;width:0;animation:bootLoad 2.2s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes bootLoad{to{width:100%;}}
+.boot-text{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);}
+
+/* ──── DESKTOP ──── */
+#desktop{
+  position:fixed;inset:0;
+  background:radial-gradient(ellipse at 20% 0%,rgba(10,132,255,.15),transparent 50%),
+             radial-gradient(ellipse at 80% 100%,rgba(191,90,242,.12),transparent 50%),
+             linear-gradient(160deg,#0f0c29,#302b63,#24243e);
+  overflow:hidden;
+  opacity:0;transition:opacity .8s ease;
+}
+/* Grid pattern */
+#desktop::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+  background-size:60px 60px;pointer-events:none;
+}
+
+/* ──── MENU BAR ──── */
+#menubar{
+  position:absolute;top:0;left:0;right:0;height:28px;
+  background:rgba(20,20,25,.75);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;z-index:900;
+  box-shadow:0 1px 0 rgba(255,255,255,.04);
+}
+.mb-left{display:flex;align-items:center;gap:6px;}
+.mb-apple{font-size:14px;padding:0 6px;color:var(--text);opacity:.9;}
+.mb-menu-item{font-size:.7rem;font-weight:500;padding:2px 8px;border-radius:4px;color:var(--text);opacity:.85;cursor:pointer;transition:background .15s;}
+.mb-menu-item:hover{background:rgba(255,255,255,.1);}
+.mb-menu-item.bold{font-weight:700;opacity:1;}
+.mb-right{display:flex;align-items:center;gap:4px;}
+.mb-right-item{font-size:.7rem;padding:2px 7px;border-radius:4px;color:var(--text);opacity:.85;cursor:pointer;transition:background .15s;}
+.mb-right-item:hover{background:rgba(255,255,255,.1);}
+#mb-clock{font-size:.7rem;font-weight:500;color:var(--text);padding:2px 8px;}
+
+/* ──── DESKTOP ICONS ──── */
+.desktop-icons{position:absolute;top:48px;right:16px;display:flex;flex-direction:column;gap:4px;z-index:100;}
+.d-icon{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:8px 12px;border-radius:10px;cursor:pointer;
+  transition:background .15s;width:72px;
+}
+.d-icon:hover{background:rgba(255,255,255,.1);}
+.d-icon-img{font-size:2rem;}
+.d-icon-lbl{font-size:.58rem;text-align:center;color:var(--text);text-shadow:0 1px 4px rgba(0,0,0,.8);}
+
+/* ──── DOCK ──── */
+#dock{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:flex-end;gap:8px;
+  background:var(--dock-bg);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:8px 12px;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,.12);
+  z-index:900;
+}
+.dock-divider{width:1px;height:36px;background:var(--border);align-self:center;margin:0 2px;}
+.dock-item{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;position:relative;
+  transition:transform .15s cubic-bezier(.34,1.56,.64,1);
+}
+.dock-item:hover{transform:translateY(-12px) scale(1.2);}
+.dock-item:hover .dock-label{opacity:1;transform:translateY(-4px);}
+.dock-icon{
+  width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;position:relative;
+  box-shadow:0 4px 12px rgba(0,0,0,.4);
+  transition:all .15s;
+}
+.dock-dot{
+  width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.7);
+  position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  opacity:0;transition:opacity .2s;
+}
+.dock-item.active .dock-dot{opacity:1;}
+.dock-label{
+  position:absolute;bottom:calc(100% + 16px);
+  background:rgba(20,20,25,.92);backdrop-filter:blur(12px);
+  border:1px solid var(--border);border-radius:7px;
+  padding:3px 10px;font-size:.65rem;font-weight:600;white-space:nowrap;
+  color:var(--text);pointer-events:none;
+  opacity:0;transform:translateY(4px);transition:all .15s;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);
+}
+/* Dock icon backgrounds */
+.di-finder{background:linear-gradient(145deg,#1c7ed6,#1971c2);}
+.di-about{background:linear-gradient(145deg,#6741d9,#5f3dc4);}
+.di-projects{background:linear-gradient(145deg,#2f9e44,#2b8a3e);}
+.di-skills{background:linear-gradient(145deg,#e67700,#d9480f);}
+.di-resume{background:linear-gradient(145deg,#c92a2a,#a61e4d);}
+.di-exp{background:linear-gradient(145deg,#1098ad,#0c8599);}
+.di-cert{background:linear-gradient(145deg,#ffd43b,#fab005);}
+.di-contact{background:linear-gradient(145deg,#0a84ff,#0066cc);}
+.di-terminal{background:linear-gradient(145deg,#2c2c2e,#1c1c1e);border:1px solid rgba(255,255,255,.1);}
+.di-siri{background:linear-gradient(145deg,#5856d6,#007aff,#34aadc);}
+.di-gh{background:linear-gradient(145deg,#24292e,#1a1e24);}
+.di-linkedin{background:linear-gradient(145deg,#0077b5,#005885);}
+.di-settings{background:linear-gradient(145deg,#48484a,#3a3a3c);}
+
+/* ──── WINDOW SYSTEM ──── */
+.window{
+  position:absolute;
+  background:var(--surface);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--border2);
+  border-radius:14px;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08);
+  display:flex;flex-direction:column;
+  min-width:300px;min-height:200px;
+  transition:box-shadow .2s;
+  overflow:hidden;
+}
+.window.focused{
+  box-shadow:var(--shadow),0 0 0 1px rgba(255,255,255,.15),inset 0 1px 0 rgba(255,255,255,.1);
+  z-index:800 !important;
+}
+.window.minimized{transform:scale(.1) translateY(600px)!important;opacity:0!important;pointer-events:none!important;transition:all .4s cubic-bezier(.4,0,.2,1)!important;}
+.window.maximized{top:28px!important;left:0!important;right:0!important;bottom:64px!important;width:100%!important;height:calc(100vh - 92px)!important;border-radius:0!important;transition:all .3s cubic-bezier(.4,0,.2,1);}
+
+/* Title bar */
+.win-titlebar{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 16px 8px;
+  background:rgba(255,255,255,.04);
+  border-bottom:1px solid var(--border);
+  cursor:move;user-select:none;flex-shrink:0;
+}
+.win-btns{display:flex;gap:6px;}
+.win-btn{
+  width:12px;height:12px;border-radius:50%;cursor:pointer;
+  transition:filter .15s;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:8px;color:transparent;
+}
+.win-btn:hover{filter:brightness(1.2);color:rgba(0,0,0,.6)!important;}
+.win-close{background:#ff5f57;}
+.win-min{background:#febc2e;}
+.win-max{background:#28c840;}
+.win-title{
+  flex:1;text-align:center;font-size:.72rem;font-weight:600;color:var(--text2);
+  padding-right:54px;
+}
+.win-icon-sm{font-size:.85rem;margin-right:2px;}
+
+/* Window body */
+.win-body{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.win-scroll{flex:1;overflow-y:auto;padding:20px;}
+
+/* Window open animation */
+@keyframes winOpen{from{opacity:0;transform:scale(.85);}to{opacity:1;transform:scale(1);}}
+.win-opening{animation:winOpen .25s cubic-bezier(.34,1.56,.64,1);}
+
+/* ──── SPOTLIGHT ──── */
+#spotlight{
+  position:fixed;inset:0;z-index:9000;
+  background:rgba(0,0,0,.5);backdrop-filter:blur(8px);
+  display:none;align-items:flex-start;justify-content:center;
+  padding-top:15vh;
+}
+#spotlight.show{display:flex;}
+.spotlight-box{
+  width:640px;max-width:92vw;
+  background:rgba(30,30,35,.92);
+  backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);
+  border:1px solid var(--border2);border-radius:14px;
+  box-shadow:0 40px 120px rgba(0,0,0,.8);
+  overflow:hidden;
+}
+.spotlight-input-row{
+  display:flex;align-items:center;gap:10px;
+  padding:16px 18px;
+  border-bottom:1px solid var(--border);
+}
+.spotlight-icon{font-size:1.1rem;opacity:.6;}
+.spotlight-inp{
+  flex:1;font-size:1.1rem;font-weight:400;color:var(--text);
+  background:transparent;
+}
+.spotlight-inp::placeholder{color:var(--text3);}
+.spotlight-results{max-height:380px;overflow-y:auto;}
+.sr-section{padding:8px 0;}
+.sr-header{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:6px 18px 4px;}
+.sr-item{
+  display:flex;align-items:center;gap:12px;
+  padding:8px 18px;cursor:pointer;transition:background .1s;
+}
+.sr-item:hover,.sr-item.selected{background:var(--blue2);}
+.sr-item-icon{font-size:1.2rem;width:28px;text-align:center;}
+.sr-item-info .sr-item-title{font-size:.82rem;font-weight:500;}
+.sr-item-info .sr-item-sub{font-size:.7rem;color:var(--text2);}
+
+/* ──── APP CONTENT STYLES ──── */
+/* About */
+.about-header{text-align:center;padding:2rem 1.5rem 1.5rem;}
+.about-avatar{
+  width:88px;height:88px;border-radius:50%;margin:0 auto 1rem;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.2rem;font-weight:800;color:#fff;
+  box-shadow:0 0 30px rgba(10,132,255,.4);
+}
+.about-name{font-size:1.4rem;font-weight:700;margin-bottom:3px;}
+.about-role{font-size:.82rem;color:var(--blue);font-weight:500;}
+.about-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;}
+.about-tag{
+  font-size:.65rem;font-weight:600;padding:3px 10px;border-radius:100px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:var(--text2);
+}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px 20px;}
+.about-card{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+  border-radius:10px;padding:14px;
+}
+.about-card-label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:5px;}
+.about-card-val{font-size:.88rem;font-weight:600;color:var(--text);}
+.about-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 20px 20px;}
+.about-stat{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+  border-radius:10px;padding:14px;text-align:center;
+}
+.about-stat-num{font-size:1.5rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.about-stat-lbl{font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-top:2px;}
+.timeline{padding:0 20px 20px;}
+.tl-title{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;}
+.tl-item{position:relative;padding-left:20px;padding-bottom:16px;border-left:1px solid rgba(255,255,255,.1);}
+.tl-item:last-child{border-left:none;padding-bottom:0;}
+.tl-dot{position:absolute;left:-4px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue);}
+.tl-year{font-size:.6rem;color:var(--blue);font-weight:600;letter-spacing:.08em;margin-bottom:2px;}
+.tl-text{font-size:.78rem;font-weight:600;color:var(--text);}
+.tl-sub{font-size:.7rem;color:var(--text2);}
+
+/* Projects */
+.app-toolbar{
+  display:flex;align-items:center;gap:8px;padding:10px 16px;
+  border-bottom:1px solid var(--border);background:rgba(255,255,255,.02);
+  flex-shrink:0;
+}
+.tb-search{
+  flex:1;background:rgba(255,255,255,.08);border-radius:8px;
+  padding:5px 12px;font-size:.75rem;color:var(--text);
+}
+.tb-search::placeholder{color:var(--text3);}
+.tb-filter{
+  font-size:.68rem;padding:5px 12px;border-radius:7px;cursor:pointer;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--text2);
+  transition:all .15s;
+}
+.tb-filter:hover,.tb-filter.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:16px;}
+.proj-card{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;overflow:hidden;cursor:pointer;
+  transition:all .2s cubic-bezier(.34,1.2,.64,1);
+}
+.proj-card:hover{transform:translateY(-4px) scale(1.01);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.07);box-shadow:0 16px 40px rgba(0,0,0,.4);}
+.proj-card-img{
+  height:110px;
+  display:flex;align-items:center;justify-content:center;font-size:2.5rem;
+  position:relative;overflow:hidden;
+}
+.proj-card-img::before{content:'';position:absolute;inset:0;}
+.proj-card-body{padding:12px;}
+.proj-card-title{font-size:.82rem;font-weight:700;margin-bottom:4px;}
+.proj-card-desc{font-size:.7rem;color:var(--text2);line-height:1.5;margin-bottom:8px;}
+.proj-card-tags{display:flex;flex-wrap:wrap;gap:4px;}
+.pct{font-size:.58rem;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:var(--text3);}
+.proj-card-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px;border-top:1px solid rgba(255,255,255,.05);
+}
+.proj-metric{font-size:.65rem;color:var(--green);font-weight:600;}
+.proj-link{
+  font-size:.62rem;color:var(--blue);font-weight:600;
+  display:flex;align-items:center;gap:3px;
+}
+
+/* Skills */
+.skills-categories{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;border-bottom:1px solid var(--border);flex-shrink:0;}
+.skill-cat-btn{
+  font-size:.65rem;font-weight:600;padding:4px 12px;border-radius:100px;cursor:pointer;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--text2);
+  transition:all .15s;
+}
+.skill-cat-btn:hover,.skill-cat-btn.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;padding:16px;}
+.skill-item{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+  border-radius:10px;padding:14px;
+  transition:all .2s;cursor:default;
+}
+.skill-item:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);transform:translateY(-2px);}
+.skill-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.skill-name{font-size:.8rem;font-weight:600;}
+.skill-pct{font-size:.7rem;font-weight:700;color:var(--blue);}
+.skill-bar{height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;}
+.skill-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width 1s cubic-bezier(.4,0,.2,1);}
+.skill-level{font-size:.6rem;color:var(--text3);margin-top:5px;}
+
+/* Experience */
+.exp-list{padding:16px;display:flex;flex-direction:column;gap:12px;}
+.exp-card{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:16px;
+  border-left:3px solid var(--blue);
+  transition:all .2s;
+}
+.exp-card:hover{background:rgba(255,255,255,.06);transform:translateX(3px);}
+.exp-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.exp-role{font-size:.9rem;font-weight:700;}
+.exp-date{font-size:.65rem;color:var(--blue);font-weight:600;background:rgba(10,132,255,.12);border-radius:100px;padding:3px 10px;white-space:nowrap;}
+.exp-company{font-size:.72rem;color:var(--text2);margin-bottom:8px;}
+.exp-bullets{list-style:none;display:flex;flex-direction:column;gap:4px;}
+.exp-bullets li{font-size:.72rem;color:var(--text2);padding-left:12px;position:relative;line-height:1.5;}
+.exp-bullets li::before{content:'›';position:absolute;left:0;color:var(--cyan);}
+.exp-bullets .h{color:var(--cyan);font-weight:600;}
+
+/* Terminal */
+.terminal-body{background:#000;flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.terminal-output{flex:1;overflow-y:auto;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:.72rem;line-height:1.7;}
+.t-line{margin-bottom:2px;}
+.t-prompt{color:var(--green);}
+.t-cmd{color:var(--text);}
+.t-output{color:var(--text2);}
+.t-error{color:var(--red);}
+.t-success{color:var(--green);}
+.t-cyan{color:var(--cyan);}
+.t-yellow{color:var(--yellow);}
+.t-blue{color:#7eb2ff;}
+.terminal-input-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 16px;border-top:1px solid rgba(255,255,255,.08);
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;
+}
+.t-input-prompt{color:var(--green);white-space:nowrap;}
+.t-input{flex:1;background:transparent;color:var(--text);}
+.t-input::placeholder{color:var(--text3);}
+
+/* Siri */
+.siri-body{
+  background:radial-gradient(ellipse at 50% -20%,rgba(10,132,255,.15),transparent 60%),
+             radial-gradient(ellipse at 80% 80%,rgba(191,90,242,.1),transparent 60%),#000;
+  flex:1;display:flex;flex-direction:column;align-items:center;padding:30px 20px;
+  font-family:-apple-system,sans-serif;
+}
+.siri-orb{
+  width:100px;height:100px;border-radius:50%;margin:0 auto 24px;
+  background:conic-gradient(from 0deg,#0a84ff,#5856d6,#bf5af2,#ff375f,#ff9f0a,#30d158,#34aadc,#0a84ff);
+  animation:siriSpin 4s linear infinite;
+  position:relative;
+  box-shadow:0 0 60px rgba(10,132,255,.4);
+}
+.siri-orb-inner{
+  position:absolute;inset:3px;border-radius:50%;
+  background:#000;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;
+}
+@keyframes siriSpin{to{transform:rotate(360deg);}}
+.siri-listening{animation:siriSpin .8s linear infinite;}
+.siri-greeting{font-size:1.1rem;font-weight:600;margin-bottom:6px;text-align:center;}
+.siri-sub{font-size:.78rem;color:var(--text2);margin-bottom:24px;text-align:center;}
+.siri-msgs{width:100%;max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.siri-msg{padding:10px 14px;border-radius:12px;font-size:.78rem;line-height:1.6;max-width:90%;}
+.siri-msg.user{background:var(--blue2);color:#fff;align-self:flex-end;}
+.siri-msg.bot{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);align-self:flex-start;}
+.siri-think{display:flex;gap:4px;align-items:center;padding:10px 14px;}
+.s-dot{width:6px;height:6px;border-radius:50%;background:var(--text2);animation:sdot 1.2s ease infinite;}
+.s-dot:nth-child(2){animation-delay:.2s;}.s-dot:nth-child(3){animation-delay:.4s;}
+@keyframes sdot{0%,100%{transform:scale(.6);opacity:.4;}50%{transform:scale(1.2);opacity:1;}}
+.siri-input-row{
+  display:flex;align-items:center;gap:8px;width:100%;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;padding:8px 14px;
+}
+.siri-inp{flex:1;font-size:.82rem;color:var(--text);}
+.siri-inp::placeholder{color:var(--text3);}
+.siri-send-btn{
+  width:28px;height:28px;border-radius:50%;background:var(--blue);
+  display:flex;align-items:center;justify-content:center;font-size:.85rem;
+  transition:transform .15s;
+}
+.siri-send-btn:hover{transform:scale(1.1);}
+.siri-suggestions{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-bottom:16px;}
+.siri-sug{
+  font-size:.65rem;padding:4px 12px;border-radius:100px;cursor:pointer;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--text2);
+  transition:all .15s;
+}
+.siri-sug:hover{background:var(--blue);border-color:var(--blue);color:#fff;}
+
+/* Contact */
+.contact-body{padding:20px;}
+.contact-form{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cf-field{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:8px;padding:10px 14px;font-size:.8rem;color:var(--text);
+  transition:border-color .2s;
+}
+.cf-field:focus{border-color:var(--blue);}
+.cf-field::placeholder{color:var(--text3);}
+.cf-send{
+  background:var(--grad);color:#fff;border-radius:8px;padding:11px;
+  font-size:.8rem;font-weight:700;cursor:pointer;transition:opacity .15s;
+}
+.cf-send:hover{opacity:.85;}
+.contact-links-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.c-link-card{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;padding:12px;cursor:pointer;text-decoration:none;color:inherit;
+  transition:all .2s;
+}
+.c-link-card:hover{background:rgba(255,255,255,.08);transform:translateY(-2px);}
+.c-link-icon{font-size:1.2rem;}
+.c-link-label{font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;}
+.c-link-val{font-size:.75rem;font-weight:600;}
+
+/* Resume */
+.resume-toolbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.resume-content{flex:1;overflow-y:auto;padding:24px;background:rgba(255,255,255,.02);}
+.resume-section{margin-bottom:20px;}
+.resume-section-title{
+  font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--blue);border-bottom:1px solid rgba(10,132,255,.3);
+  padding-bottom:5px;margin-bottom:10px;
+}
+.resume-item{margin-bottom:12px;}
+.resume-item-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;}
+.resume-item-title{font-size:.82rem;font-weight:700;}
+.resume-item-date{font-size:.65rem;color:var(--text3);}
+.resume-item-sub{font-size:.72rem;color:var(--blue);margin-bottom:4px;}
+.resume-item-body{font-size:.72rem;color:var(--text2);line-height:1.55;}
+.resume-bullet{padding-left:12px;position:relative;margin-bottom:2px;}
+.resume-bullet::before{content:'•';position:absolute;left:2px;color:var(--text3);}
+.resume-btn{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;padding:6px 14px;font-size:.72rem;font-weight:600;
+  cursor:pointer;color:var(--text);transition:all .15s;
+}
+.resume-btn:hover{background:var(--blue);border-color:var(--blue);}
+
+/* Certs */
+.certs-grid{display:grid;grid-template-columns:1fr;gap:12px;padding:16px;}
+.cert-card{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px;
+  transition:all .2s;cursor:pointer;
+}
+.cert-card:hover{background:rgba(255,255,255,.07);transform:translateY(-2px);border-color:rgba(255,165,0,.3);}
+.cert-seal{width:44px;height:44px;border-radius:10px;background:rgba(255,214,10,.12);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.cert-name{font-size:.85rem;font-weight:700;margin-bottom:3px;}
+.cert-org{font-size:.7rem;color:var(--cyan);}
+.cert-year{font-size:.62rem;color:var(--text3);margin-top:2px;}
+
+/* Widgets */
+.widgets-area{
+  position:absolute;top:48px;left:16px;
+  display:flex;flex-direction:column;gap:10px;
+  z-index:50;pointer-events:none;
+}
+.widget{
+  background:rgba(30,30,35,.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.1);border-radius:16px;
+  padding:14px;width:180px;pointer-events:auto;
+  box-shadow:0 8px 30px rgba(0,0,0,.4);
+  transition:all .2s;cursor:default;
+}
+.widget:hover{background:rgba(35,35,42,.85);}
+.widget-title{font-size:.58rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.widget-clock{font-size:2rem;font-weight:200;color:var(--text);line-height:1;}
+.widget-date{font-size:.65rem;color:var(--text2);margin-top:2px;}
+.sys-row{display:flex;flex-direction:column;gap:6px;}
+.sys-item{}
+.sys-item-header{display:flex;justify-content:space-between;margin-bottom:3px;}
+.sys-item-label{font-size:.6rem;color:var(--text2);}
+.sys-item-val{font-size:.6rem;font-weight:600;color:var(--green);}
+.sys-bar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;}
+.sys-fill{height:100%;border-radius:2px;transition:width 1s ease;}
+
+/* Notification */
+#notif-area{position:absolute;top:36px;right:12px;display:flex;flex-direction:column;gap:8px;z-index:1000;pointer-events:none;}
+.notif{
+  background:rgba(30,30,35,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.1);border-radius:14px;
+  padding:12px 14px;width:280px;
+  box-shadow:0 16px 40px rgba(0,0,0,.5);
+  animation:notifIn .4s cubic-bezier(.34,1.4,.64,1);
+  pointer-events:auto;cursor:pointer;
+  transition:opacity .3s,transform .3s;
+}
+.notif:hover{background:rgba(40,40,50,.95);}
+@keyframes notifIn{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:none;}}
+.notif-header{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.notif-icon{font-size:.9rem;}
+.notif-app{font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);}
+.notif-time{font-size:.6rem;color:var(--text3);margin-left:auto;}
+.notif-title{font-size:.78rem;font-weight:700;margin-bottom:2px;}
+.notif-body{font-size:.7rem;color:var(--text2);line-height:1.4;}
+
+/* ──── GENERAL UTILS ──── */
+.flex{display:flex;}
+.items-center{align-items:center;}
+.gap-2{gap:8px;}
+.sec-lbl{font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<!-- BOOT -->
+<div id="boot">
+  <div class="boot-logo">S</div>
+  <div class="boot-bar"><div class="boot-fill"></div></div>
+  <div class="boot-text">Sourav OS · Loading...</div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop">
+
+  <!-- MENU BAR -->
+  <div id="menubar">
+    <div class="mb-left">
+      <span class="mb-apple" title="Apple">&#63743;</span>
+      <span class="mb-menu-item bold" onclick="openApp('about')">Sourav Subham</span>
+      <span class="mb-menu-item">File</span>
+      <span class="mb-menu-item">Edit</span>
+      <span class="mb-menu-item">View</span>
+      <span class="mb-menu-item">Help</span>
+    </div>
+    <div class="mb-right">
+      <span class="mb-right-item" onclick="toggleSpotlight()">🔍</span>
+      <span class="mb-right-item">📶</span>
+      <span class="mb-right-item">🔋</span>
+      <span id="mb-clock" class="mb-right-item"></span>
+    </div>
+  </div>
+
+  <!-- WIDGETS -->
+  <div class="widgets-area">
+    <div class="widget">
+      <div class="widget-title">Clock</div>
+      <div class="widget-clock" id="w-clock">--:--</div>
+      <div class="widget-date" id="w-date">--</div>
+    </div>
+    <div class="widget">
+      <div class="widget-title">System</div>
+      <div class="sys-row">
+        <div class="sys-item">
+          <div class="sys-item-header"><span class="sys-item-label">CPU</span><span class="sys-item-val" id="cpu-val">--</span></div>
+          <div class="sys-bar"><div class="sys-fill" id="cpu-bar" style="background:var(--blue);"></div></div>
+        </div>
+        <div class="sys-item">
+          <div class="sys-item-header"><span class="sys-item-label">RAM</span><span class="sys-item-val" id="ram-val">--</span></div>
+          <div class="sys-bar"><div class="sys-fill" id="ram-bar" style="background:var(--green);"></div></div>
+        </div>
+        <div class="sys-item">
+          <div class="sys-item-header"><span class="sys-item-label">NET</span><span class="sys-item-val" id="net-val">--</span></div>
+          <div class="sys-bar"><div class="sys-fill" id="net-bar" style="background:var(--purple);"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESKTOP ICONS -->
+  <div class="desktop-icons">
+    <div class="d-icon" onclick="openApp('about')"><div class="d-icon-img">👤</div><div class="d-icon-lbl">About Me</div></div>
+    <div class="d-icon" onclick="window.open('https://github.com/Sourav93-subh','_blank')"><div class="d-icon-img">🐙</div><div class="d-icon-lbl">GitHub</div></div>
+  </div>
+
+  <!-- DOCK -->
+  <div id="dock">
+    <div class="dock-item active" onclick="openApp('finder')" title="Finder"><div class="dock-icon di-finder">🔍</div><span class="dock-label">Finder</span><div class="dock-dot"></div></div>
+    <div class="dock-item" onclick="openApp('about')"><div class="dock-icon di-about">👤</div><span class="dock-label">About Me</span><div class="dock-dot"></div></div>
+    <div class="dock-item" onclick="openApp('projects')"><div class="dock-icon di-projects">🚀</div><span class="dock-label">Projects</span><div class="dock-dot"></div></div>
+    <div class="dock-item" onclick="openApp('skills')"><div class="dock-icon di-skills">⚡</div><span class="dock-label">Skills</span><div class="dock-dot"></div></div>
+    <div class="dock-item" onclick="openApp('resume')"><div class="dock-icon di-resume">📄</div><span class="dock-label">Resume</span><div class="dock-dot"></div></div>
+    <div class="dock-item" onclick="openApp('experience')"><div class="dock-icon di-exp">💼</div><span class="dock-label">Experience</span><div class="dock-dot"></div></div>
+    <div class="dock-item" onclick="openApp('certifications')"><div class="dock-icon di-cert">🏅</div><span class="dock-label">Certifications</span><div class="dock-dot"></div></div>
+    <div class="dock-item" onclick="openApp('contact')"><div class="dock-icon di-contact">✉️</div><span class="dock-label">Contact</span><div class="dock-dot"></div></div>
+    <div class="dock-divider"></div>
+    <div class="dock-item" onclick="openApp('terminal')"><div class="dock-icon di-terminal" style="font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;color:#30d158;">&gt;_</div><span class="dock-label">Terminal</span><div class="dock-dot"></div></div>
+    <div class="dock-item" onclick="openApp('siri')"><div class="dock-icon di-siri">🔮</div><span class="dock-label">Siri AI</span><div class="dock-dot"></div></div>
+    <div class="dock-divider"></div>
+    <div class="dock-item" onclick="window.open('https://github.com/Sourav93-subh','_blank')"><div class="dock-icon di-gh">🐙</div><span class="dock-label">GitHub</span><div class="dock-dot"></div></div>
+    <div class="dock-item" onclick="window.open('https://linkedin.com','_blank')"><div class="dock-icon di-linkedin">💼</div><span class="dock-label">LinkedIn</span><div class="dock-dot"></div></div>
+    <div class="dock-item" onclick="openApp('settings')"><div class="dock-icon di-settings">⚙️</div><span class="dock-label">Settings</span><div class="dock-dot"></div></div>
+  </div>
+
+  <!-- SPOTLIGHT -->
+  <div id="spotlight" onclick="closeSpotlight(event)">
+    <div class="spotlight-box" onclick="event.stopPropagation()">
+      <div class="spotlight-input-row">
+        <span class="spotlight-icon">🔍</span>
+        <input class="spotlight-inp" id="spot-inp" type="text" placeholder="Spotlight Search" oninput="spotSearch(this.value)" onkeydown="spotKey(event)"/>
+      </div>
+      <div class="spotlight-results" id="spot-results"></div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION AREA -->
+  <div id="notif-area"></div>
+
+</div><!-- /desktop -->
+
+<script>
+/* ═══════════════════════════════
+   SOURAV OS — CORE SYSTEM
+═══════════════════════════════ */
+var OS = {
+  zIndex: 100,
+  windows: {},
+  windowData: {},
+
+  /* App registry */
+  apps: {
+    finder:   {title:'Finder',icon:'🔍',w:680,h:480},
+    about:    {title:'About Me',icon:'👤',w:580,h:580},
+    projects: {title:'Projects',icon:'🚀',w:740,h:560},
+    skills:   {title:'Skills',icon:'⚡',w:640,h:500},
+    resume:   {title:'Resume',icon:'📄',w:620,h:580},
+    experience:{title:'Experience',icon:'💼',w:620,h:520},
+    certifications:{title:'Certifications',icon:'🏅',w:540,h:380},
+    contact:  {title:'Contact',icon:'✉️',w:560,h:520},
+    terminal: {title:'Terminal',icon:'💻',w:620,h:420},
+    siri:     {title:'Siri AI',icon:'🔮',w:400,h:560},
+    settings: {title:'Settings',icon:'⚙️',w:520,h:440},
+  }
+};
+
+/* ── BOOT ── */
+window.addEventListener('DOMContentLoaded', function(){
+  setTimeout(function(){
+    document.getElementById('boot').style.opacity='0';
+    setTimeout(function(){
+      document.getElementById('boot').style.display='none';
+      document.getElementById('desktop').style.opacity='1';
+      startClock(); startSysMonitor();
+      showNotif('Sourav OS','Welcome back, Recruiter! 👋','🍎');
+      setTimeout(function(){showNotif('Siri AI','Ask me anything about Sourav!','🔮');},2000);
+      setTimeout(function(){showNotif('Projects','Click Projects to explore Sourav\'s work 🚀','🚀');},4000);
+    }, 800);
+  }, 2400);
+});
+
+/* ── CLOCK ── */
+function startClock(){
+  function tick(){
+    var now=new Date();
+    var h=now.getHours().toString().padStart(2,'0'),m=now.getMinutes().toString().padStart(2,'0');
+    var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var t=h+':'+m;
+    var d=days[now.getDay()]+' '+months[now.getMonth()]+' '+now.getDate();
+    document.getElementById('mb-clock').textContent=d+' '+t;
+    document.getElementById('w-clock').textContent=t;
+    document.getElementById('w-date').textContent=days[now.getDay()]+', '+months[now.getMonth()]+' '+now.getDate();
+  }
+  tick(); setInterval(tick,1000);
+}
+
+/* ── SYSTEM MONITOR ── */
+function startSysMonitor(){
+  function update(){
+    var cpu=Math.round(20+Math.random()*30);
+    var ram=Math.round(55+Math.random()*20);
+    var net=Math.round(10+Math.random()*40);
+    document.getElementById('cpu-val').textContent=cpu+'%';
+    document.getElementById('ram-val').textContent=ram+'%';
+    document.getElementById('net-val').textContent=net+'%';
+    document.getElementById('cpu-bar').style.width=cpu+'%';
+    document.getElementById('ram-bar').style.width=ram+'%';
+    document.getElementById('net-bar').style.width=net+'%';
+  }
+  update(); setInterval(update,2500);
+}
+
+/* ── NOTIFICATIONS ── */
+function showNotif(app,body,icon){
+  var a=document.getElementById('notif-area');
+  var n=document.createElement('div'); n.className='notif';
+  var now=new Date();
+  n.innerHTML='<div class="notif-header"><span class="notif-icon">'+icon+'</span><span class="notif-app">'+app+'</span><span class="notif-time">Now</span></div><div class="notif-title">'+app+'</div><div class="notif-body">'+body+'</div>';
+  n.onclick=function(){n.style.opacity='0';n.style.transform='translateX(40px)';setTimeout(function(){n.remove();},300);};
+  a.appendChild(n);
+  setTimeout(function(){n.style.opacity='0';n.style.transform='translateX(40px)';setTimeout(function(){n.remove();},300);},5000);
+}
+
+/* ── WINDOW MANAGEMENT ── */
+function openApp(id){
+  var cfg=OS.apps[id]; if(!cfg) return;
+  // Bring existing to front
+  if(OS.windows[id]){
+    var w=OS.windows[id];
+    w.style.zIndex=++OS.zIndex;
+    w.style.transform=''; w.style.opacity='1'; w.style.pointerEvents='';
+    w.classList.add('focused');
+    w.dataset.minimized='';
+    document.querySelectorAll('.window').forEach(function(w2){if(w2!==w)w2.classList.remove('focused');});
+    // bounce dock
+    var di=document.querySelector('[onclick="openApp(\''+id+'\')"] .dock-icon');
+    if(di){di.style.animation='bounce .5s ease';setTimeout(function(){di.style.animation='';},500);}
+    return;
+  }
+  var dw=document.getElementById('desktop');
+  var vw=dw.offsetWidth, vh=dw.offsetHeight;
+  var W=Math.min(cfg.w,vw-60), H=Math.min(cfg.h,vh-120);
+  var L=Math.max(40,Math.random()*(vw-W-80)+40);
+  var T=Math.max(36,Math.random()*(vh-H-100)+36);
+
+  var win=document.createElement('div');
+  win.className='window win-opening focused';
+  win.id='win-'+id;
+  win.style.cssText='left:'+L+'px;top:'+T+'px;width:'+W+'px;height:'+H+'px;z-index:'+(++OS.zIndex);
+  win.innerHTML=buildWindow(id,cfg);
+  dw.appendChild(win);
+  OS.windows[id]=win;
+
+  // Focus
+  document.querySelectorAll('.window').forEach(function(w){w.classList.remove('focused');});
+  win.classList.add('focused');
+  makeDraggable(win);
+  setTimeout(function(){win.classList.remove('win-opening');},250);
+
+  // Dock dot
+  var dots=document.querySelectorAll('.dock-item');
+  dots.forEach(function(d){if(d.getAttribute('onclick')==="openApp('"+id+"')")d.classList.add('active');});
+
+  // Init app
+  if(id==='terminal') initTerminal();
+  if(id==='skills') setTimeout(function(){animateSkillBars();},300);
+  if(id==='siri') initSiri();
+}
+
+function buildWindow(id,cfg){
+  var body=buildAppContent(id);
+  return '<div class="win-titlebar" id="tb-'+id+'">'+
+    '<div class="win-btns">'+
+      '<button class="win-btn win-close" onclick="closeWin(\''+id+'\')" title="Close">✕</button>'+
+      '<button class="win-btn win-min" onclick="minWin(\''+id+'\')" title="Minimise">−</button>'+
+      '<button class="win-btn win-max" onclick="maxWin(\''+id+'\')" title="Maximise">+</button>'+
+    '</div>'+
+    '<div class="win-title"><span class="win-icon-sm">'+cfg.icon+'</span> '+cfg.title+'</div>'+
+  '</div>'+
+  '<div class="win-body">'+body+'</div>';
+}
+
+function closeWin(id){
+  var w=OS.windows[id]; if(!w) return;
+  w.style.transition='all .25s cubic-bezier(.4,0,.2,1)';
+  w.style.opacity='0'; w.style.transform='scale(.85)';
+  setTimeout(function(){w.remove(); delete OS.windows[id];},260);
+  document.querySelectorAll('.dock-item').forEach(function(d){if(d.getAttribute('onclick')==="openApp('"+id+"')")d.classList.remove('active');});
+}
+function minWin(id){
+  var w=OS.windows[id]; if(!w) return;
+  w.style.transition='all .4s cubic-bezier(.4,0,.2,1)';
+  w.style.opacity='0'; w.style.transform='scale(.1) translateY(500px)';
+  w.dataset.minimized='1'; w.style.pointerEvents='none';
+}
+function maxWin(id){
+  var w=OS.windows[id]; if(!w) return;
+  if(w.dataset.maxed){
+    w.style.transition='all .3s cubic-bezier(.4,0,.2,1)';
+    w.style.top=w.dataset.pt||'60px'; w.style.left=w.dataset.pl||'60px';
+    w.style.width=w.dataset.pw||'640px'; w.style.height=w.dataset.ph||'480px';
+    w.style.borderRadius='14px'; delete w.dataset.maxed;
+  } else {
+    w.dataset.pt=w.style.top; w.dataset.pl=w.style.left;
+    w.dataset.pw=w.style.width; w.dataset.ph=w.style.height;
+    w.dataset.maxed='1';
+    w.style.transition='all .3s cubic-bezier(.4,0,.2,1)';
+    w.style.top='28px'; w.style.left='0'; w.style.width='100%';
+    w.style.height='calc(100vh - 90px)'; w.style.borderRadius='0';
+  }
+}
+
+/* Draggable */
+function makeDraggable(win){
+  var tb=win.querySelector('.win-titlebar');
+  var ox,oy,sx,sy,dragging=false;
+  tb.addEventListener('mousedown',function(e){
+    if(e.target.classList.contains('win-btn')) return;
+    dragging=true; ox=win.offsetLeft; oy=win.offsetTop; sx=e.clientX; sy=e.clientY;
+    document.querySelectorAll('.window').forEach(function(w){w.classList.remove('focused');});
+    win.classList.add('focused'); win.style.zIndex=++OS.zIndex;
+    win.style.transition='none';
+  });
+  document.addEventListener('mousemove',function(e){
+    if(!dragging) return;
+    win.style.left=Math.max(0,ox+(e.clientX-sx))+'px';
+    win.style.top=Math.max(28,oy+(e.clientY-sy))+'px';
+  });
+  document.addEventListener('mouseup',function(){dragging=false;win.style.transition='';});
+  win.addEventListener('mousedown',function(){
+    document.querySelectorAll('.window').forEach(function(w){w.classList.remove('focused');});
+    win.classList.add('focused'); win.style.zIndex=++OS.zIndex;
+  });
+}
+
+/* ── APP CONTENT BUILDERS ── */
+function buildAppContent(id){
+  var builders={
+    finder: buildFinder, about: buildAbout, projects: buildProjects,
+    skills: buildSkills, resume: buildResume, experience: buildExperience,
+    certifications: buildCerts, contact: buildContact, terminal: buildTerminal,
+    siri: buildSiri, settings: buildSettings
+  };
+  return builders[id] ? builders[id]() : '<div class="win-scroll"><p style="color:var(--text2)">App coming soon...</p></div>';
+}
+
+function buildFinder(){
+  return '<div class="win-scroll"><div style="text-align:center;padding:2rem;"><div style="font-size:3rem;margin-bottom:1rem;">🗂️</div><div style="font-size:1rem;font-weight:600;margin-bottom:.5rem;">Welcome to Sourav OS</div><div style="font-size:.8rem;color:var(--text2);margin-bottom:2rem;">A macOS-inspired portfolio by Sourav Subham.</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:380px;margin:0 auto;">'
+  +dockShortcut('👤','About Me','openApp(\'about\')')+dockShortcut('🚀','Projects','openApp(\'projects\')')+dockShortcut('⚡','Skills','openApp(\'skills\')')+dockShortcut('💼','Experience','openApp(\'experience\')')+dockShortcut('📄','Resume','openApp(\'resume\')')+dockShortcut('🔮','Ask Siri AI','openApp(\'siri\')')
+  +'</div></div></div>';
+}
+function dockShortcut(icon,label,fn){
+  return '<div onclick="'+fn+'" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:all .2s;" onmouseover="this.style.background=\'rgba(255,255,255,.1)\'" onmouseout="this.style.background=\'rgba(255,255,255,.05)\'"><div style="font-size:1.6rem;margin-bottom:6px;">'+icon+'</div><div style="font-size:.68rem;font-weight:600;">'+label+'</div></div>';
+}
+
+function buildAbout(){
+  return '<div class="win-scroll">'+
+  '<div class="about-header">'+
+    '<div class="about-avatar">SS</div>'+
+    '<div class="about-name">Sourav Subham</div>'+
+    '<div class="about-role">Software & ML Engineer</div>'+
+    '<div class="about-tags">'+
+      '<span class="about-tag">React.js</span><span class="about-tag">Python</span><span class="about-tag">TensorFlow</span>'+
+      '<span class="about-tag">AWS Certified</span><span class="about-tag">VIT University</span>'+
+    '</div>'+
+  '</div>'+
+  '<div class="about-stat-row">'+
+    '<div class="about-stat"><div class="about-stat-num">40%</div><div class="about-stat-lbl">Efficiency Gain</div></div>'+
+    '<div class="about-stat"><div class="about-stat-num">4+</div><div class="about-stat-lbl">Projects</div></div>'+
+    '<div class="about-stat"><div class="about-stat-num">0.97</div><div class="about-stat-lbl">AUC-ROC</div></div>'+
+  '</div>'+
+  '<div class="about-grid">'+
+    '<div class="about-card"><div class="about-card-label">University</div><div class="about-card-val">VIT University</div></div>'+
+    '<div class="about-card"><div class="about-card-label">Degree</div><div class="about-card-val">B.Tech CSE</div></div>'+
+    '<div class="about-card"><div class="about-card-label">Graduation</div><div class="about-card-val">2026</div></div>'+
+    '<div class="about-card"><div class="about-card-label">Location</div><div class="about-card-val">Bhopal, India</div></div>'+
+    '<div class="about-card"><div class="about-card-label">Email</div><div class="about-card-val" style="font-size:.75rem">redsouravsubham@gmail.com</div></div>'+
+    '<div class="about-card"><div class="about-card-label">Status</div><div class="about-card-val" style="color:var(--green)">● Available</div></div>'+
+  '</div>'+
+  '<div class="timeline"><div class="tl-title">Timeline</div>'+
+    '<div class="tl-item"><div class="tl-dot" style="background:var(--blue)"></div><div class="tl-year">2022</div><div class="tl-text">Started B.Tech CSE at VIT University</div><div class="tl-sub">DSA · ML · OS · Networks</div></div>'+
+    '<div class="tl-item"><div class="tl-dot" style="background:var(--purple)"></div><div class="tl-year">2023</div><div class="tl-text">Built Credit Card Fraud Detection ML System</div><div class="tl-sub">94% Precision · AUC-ROC 0.97</div></div>'+
+    '<div class="tl-item"><div class="tl-dot" style="background:var(--green)"></div><div class="tl-year">2023</div><div class="tl-text">Lead, Coding Dept — Robotics Club</div><div class="tl-sub">Directed 10+ · Mentored 20+</div></div>'+
+    '<div class="tl-item"><div class="tl-dot" style="background:var(--cyan)"></div><div class="tl-year">2024</div><div class="tl-text">Plant Disease AI & Chat App</div><div class="tl-sub">38 classes · 54K+ images</div></div>'+
+    '<div class="tl-item"><div class="tl-dot" style="background:var(--orange)"></div><div class="tl-year">2025</div><div class="tl-text">AI Trip Planner · MployCheck — Live</div><div class="tl-sub">Deployed on Vercel</div></div>'+
+    '<div class="tl-item"><div class="tl-dot" style="background:var(--green)"></div><div class="tl-year">2026</div><div class="tl-text">Tech Intern @ Decouple AI · AWS Certified</div><div class="tl-sub">40% efficiency gain</div></div>'+
+  '</div></div>';
+}
+
+var PROJECTS=[
+  {id:'trip',icon:'🗺️',title:'AI Trip Planner',type:'AI · Full-Stack',desc:'Intelligent travel companion powered by AI. Generates personalised itineraries and real-time recommendations.',tags:['React.js','AI APIs','Vercel','JS'],metric:'Live on Vercel',live:'https://ai-trip-planner-ten-sandy.vercel.app',gh:'https://github.com/Sourav93-subh/AI-Trip-Planner',color:'linear-gradient(135deg,rgba(0,122,255,.15),rgba(52,170,220,.15))'},
+  {id:'fraud',icon:'💳',title:'Credit Card Fraud Detector',type:'Machine Learning',desc:'Binary classification on 284K+ transactions. 94% precision, AUC-ROC 0.97 via SMOTE & Random Forest.',tags:['Python','Scikit-learn','SMOTE','RF'],metric:'AUC-ROC 0.97',live:'#',gh:'https://github.com/Sourav93-subh',color:'linear-gradient(135deg,rgba(255,69,58,.12),rgba(255,159,10,.1))'},
+  {id:'plant',icon:'🌿',title:'Plant Disease Detector',type:'Deep Learning · Full-Stack',desc:'Full-stack AI app classifying 38 plant diseases. CNN on 54K+ PlantVillage images, 86% accuracy.',tags:['React.js','Flask','TensorFlow','CNN'],metric:'86% Accuracy',live:'#',gh:'https://github.com/Sourav93-subh',color:'linear-gradient(135deg,rgba(48,209,88,.12),rgba(52,170,220,.1))'},
+  {id:'mploy',icon:'✅',title:'MployCheck',type:'Automation',desc:'Employment verification platform with automated credential checks and intelligent workflow processing.',tags:['JavaScript','Node.js','REST API'],metric:'Auto Verified',live:'#',gh:'https://github.com/Sourav93-subh/mploychek-intern-challenge',color:'linear-gradient(135deg,rgba(191,90,242,.12),rgba(88,86,214,.1))'},
+  {id:'chat',icon:'💬',title:'Real-Time Chat App',type:'Full-Stack',desc:'Scalable multi-room chat supporting 50+ users. JWT auth, private messaging, <100ms latency.',tags:['Node.js','Socket.IO','WebSockets','JWT'],metric:'<100ms latency',live:'#',gh:'https://github.com/Sourav93-subh',color:'linear-gradient(135deg,rgba(52,170,220,.12),rgba(10,132,255,.1))'},
+];
+
+function buildProjects(){
+  var cards=PROJECTS.map(function(p,i){
+    return '<div class="proj-card" onclick="openProjectDetail(\''+p.id+'\')">'+
+      '<div class="proj-card-img" style="background:'+p.color+'">'+p.icon+'</div>'+
+      '<div class="proj-card-body">'+
+        '<div class="proj-card-title">'+p.title+'</div>'+
+        '<div class="proj-card-desc">'+p.desc+'</div>'+
+        '<div class="proj-card-tags">'+p.tags.map(function(t){return '<span class="pct">'+t+'</span>';}).join('')+'</div>'+
+      '</div>'+
+      '<div class="proj-card-footer">'+
+        '<span class="proj-metric">✓ '+p.metric+'</span>'+
+        '<div style="display:flex;gap:6px;">'+
+          (p.live!=='#'?'<a class="proj-link" href="'+p.live+'" target="_blank" onclick="event.stopPropagation()">Live ↗</a>':'')+
+          '<a class="proj-link" href="'+p.gh+'" target="_blank" onclick="event.stopPropagation()">GitHub</a>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+  return '<div class="app-toolbar">'+
+    '<input class="tb-search" placeholder="Search projects..." oninput="filterProjects(this.value)" id="proj-search"/>'+
+    '<button class="tb-filter active" onclick="filterProjects(\'\',this)">All</button>'+
+    '<button class="tb-filter" onclick="filterProjects(\'AI\',this)">AI/ML</button>'+
+    '<button class="tb-filter" onclick="filterProjects(\'Full-Stack\',this)">Full-Stack</button>'+
+  '</div>'+
+  '<div class="proj-grid" id="proj-grid">'+cards+'</div>';
+}
+
+window.filterProjects=function(q,btn){
+  if(btn){document.querySelectorAll('.tb-filter').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');}
+  var cards=document.querySelectorAll('#proj-grid .proj-card');
+  cards.forEach(function(c,i){
+    var p=PROJECTS[i];
+    var match=!q||p.title.toLowerCase().includes(q.toLowerCase())||p.type.toLowerCase().includes(q.toLowerCase())||p.tags.join(' ').toLowerCase().includes(q.toLowerCase());
+    c.style.display=match?'':'none';
+  });
+};
+
+window.openProjectDetail=function(id){
+  var p=PROJECTS.find(function(x){return x.id===id;}); if(!p) return;
+  showNotif('Projects','Opening '+p.title,'🚀');
+  if(p.live!=='#') window.open(p.live,'_blank');
+  else window.open(p.gh,'_blank');
+};
+
+var SKILLS=[
+  {cat:'Frontend',skills:[{n:'React.js',p:90},{n:'JavaScript',p:88},{n:'HTML5/CSS3',p:92},{n:'Chrome Ext APIs',p:75}]},
+  {cat:'Backend',skills:[{n:'Node.js',p:82},{n:'Flask',p:80},{n:'REST API Design',p:85},{n:'WebSockets',p:75}]},
+  {cat:'Languages',skills:[{n:'Python',p:92},{n:'JavaScript',p:88},{n:'SQL',p:78},{n:'Java',p:65}]},
+  {cat:'AI / ML',skills:[{n:'TensorFlow',p:80},{n:'Scikit-learn',p:82},{n:'CNN / Deep Learning',p:76},{n:'SMOTE / RF',p:78}]},
+  {cat:'Cloud & DevOps',skills:[{n:'AWS (EC2,S3,Lambda)',p:72},{n:'Docker',p:68},{n:'Git/GitHub',p:90},{n:'Linux',p:70}]},
+];
+
+function buildSkills(){
+  var cats='<button class="skill-cat-btn active" onclick="filterSkills(\'All\',this)">All</button>'+
+    SKILLS.map(function(s){return '<button class="skill-cat-btn" onclick="filterSkills(\''+s.cat+'\',this)">'+s.cat+'</button>';}).join('');
+  var items=SKILLS.map(function(cat){
+    return cat.skills.map(function(s){
+      return '<div class="skill-item" data-cat="'+cat.cat+'">'+
+        '<div class="skill-top"><span class="skill-name">'+s.n+'</span><span class="skill-pct">'+s.p+'%</span></div>'+
+        '<div class="skill-bar"><div class="skill-fill" data-pct="'+s.p+'" style="width:0%"></div></div>'+
+        '<div class="skill-level">'+(s.p>=85?'Expert':s.p>=70?'Proficient':'Intermediate')+'</div>'+
+      '</div>';
+    }).join('');
+  }).join('');
+  return '<div class="skills-categories" id="skill-cats">'+cats+'</div>'+
+    '<div class="win-scroll"><div class="skills-grid" id="skills-grid">'+items+'</div></div>';
+}
+
+function animateSkillBars(){
+  document.querySelectorAll('.skill-fill').forEach(function(el){
+    setTimeout(function(){el.style.width=el.dataset.pct+'%';},100);
+  });
+}
+
+window.filterSkills=function(cat,btn){
+  document.querySelectorAll('.skill-cat-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  document.querySelectorAll('.skill-item').forEach(function(item){
+    item.style.display=(cat==='All'||item.dataset.cat===cat)?'':'none';
+  });
+};
+
+function buildExperience(){
+  return '<div class="exp-list">'+
+  '<div class="exp-card">'+
+    '<div class="exp-header"><div><div class="exp-role">Technology Intern</div><div class="exp-company">Decouple AI</div></div><span class="exp-date">Jan 2026 — Mar 2026</span></div>'+
+    '<ul class="exp-bullets">'+
+      '<li>Engineered <span class="h">2 AI-powered Chrome extensions</span> cutting task time by <span class="h">40%</span>.</li>'+
+      '<li>Integrated AI APIs into pipelines, boosting efficiency by <span class="h">30%</span>.</li>'+
+      '<li>Reduced response latency by <span class="h">25%</span> via lightweight design patterns.</li>'+
+      '<li>Delivered features across <span class="h">3 Agile sprint cycles</span> on schedule.</li>'+
+    '</ul>'+
+  '</div>'+
+  '<div class="exp-card" style="border-left-color:var(--purple)">'+
+    '<div class="exp-header"><div><div class="exp-role">Web Development Intern</div><div class="exp-company">Unified Mentor</div></div><span class="exp-date">Dec 2024 — Feb 2025</span></div>'+
+    '<ul class="exp-bullets">'+
+      '<li>Built responsive apps with <span class="h">React.js</span> and <span class="h">Node.js</span>.</li>'+
+      '<li>Designed and integrated <span class="h">RESTful APIs</span>.</li>'+
+    '</ul>'+
+  '</div>'+
+  '<div class="exp-card" style="border-left-color:var(--green)">'+
+    '<div class="exp-header"><div><div class="exp-role">Lead, Coding Department</div><div class="exp-company">Robotics Club · VIT Bhopal</div></div><span class="exp-date">Oct 2023 — Dec 2024</span></div>'+
+    '<ul class="exp-bullets">'+
+      '<li>Directed <span class="h">10+ members</span> on distributed systems and robotics projects.</li>'+
+      '<li>Mentored <span class="h">20+ students</span>, raising completion rate by <span class="h">35%</span>.</li>'+
+      '<li>Spearheaded <span class="h">5+ technical workshops</span> on algorithm design.</li>'+
+    '</ul>'+
+  '</div>'+
+  '</div>';
+}
+
+function buildResume(){
+  return '<div class="resume-toolbar">'+
+    '<span style="font-size:.75rem;font-weight:600;color:var(--text2)">Sourav_Subham_Resume.pdf</span>'+
+    '<div style="display:flex;gap:8px;">'+
+      '<button class="resume-btn" onclick="window.open(\'mailto:redsouravsubham@gmail.com?subject=Resume Request\')">📧 Request</button>'+
+      '<button class="resume-btn" onclick="window.print()">🖨️ Print</button>'+
+    '</div>'+
+  '</div>'+
+  '<div class="resume-content">'+
+    '<div style="text-align:center;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.08)">'+
+      '<div style="font-size:1.2rem;font-weight:800;color:var(--text)">Sourav Subham</div>'+
+      '<div style="font-size:.72rem;color:var(--text2);margin-top:4px">Bhopal, India · +91 8619081417 · redsouravsubham@gmail.com · github.com/Sourav93-subh</div>'+
+    '</div>'+
+    '<div class="resume-section"><div class="resume-section-title">Summary</div>'+
+      '<div style="font-size:.75rem;color:var(--text2);line-height:1.6">Results-driven Software Engineer and Machine Learning Engineer with hands-on experience building production-grade AI applications, full-stack web systems, and browser automation tools. Proficient in Python, React.js, Flask, TensorFlow, and AWS, with a strong record of delivering up to <strong style="color:var(--cyan)">40% efficiency gains</strong> through targeted engineering.</div>'+
+    '</div>'+
+    '<div class="resume-section"><div class="resume-section-title">Education</div>'+
+      '<div class="resume-item">'+
+        '<div class="resume-item-header"><span class="resume-item-title">VIT University</span><span class="resume-item-date">Nov 2022 – Present</span></div>'+
+        '<div class="resume-item-sub">B.Tech in Computer Science and Engineering</div>'+
+        '<div class="resume-item-body">DSA · DBMS · OS · Computer Networks · Machine Learning</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="resume-section"><div class="resume-section-title">Work Experience</div>'+
+      '<div class="resume-item">'+
+        '<div class="resume-item-header"><span class="resume-item-title">Technology Intern — Decouple AI</span><span class="resume-item-date">Jan 2026 – Mar 2026</span></div>'+
+        '<div class="resume-bullet">Engineered 2 AI-powered Chrome extensions, reducing task time by 40%.</div>'+
+        '<div class="resume-bullet">Integrated AI APIs into automation pipelines, boosting efficiency by 30%.</div>'+
+        '<div class="resume-bullet">Reduced response latency by 25% through lightweight design patterns.</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="resume-section"><div class="resume-section-title">Skills</div>'+
+      '<div class="resume-item-body"><strong style="color:var(--text)">Languages:</strong> Python, JavaScript (ES6+), SQL, HTML5, CSS3<br>'+
+      '<strong style="color:var(--text)">Frameworks:</strong> React.js, Flask, Node.js, TensorFlow, Scikit-learn, Pandas<br>'+
+      '<strong style="color:var(--text)">Cloud:</strong> AWS (EC2, S3, Lambda, RDS), Docker, Linux, Git</div>'+
+    '</div>'+
+    '<div class="resume-section"><div class="resume-section-title">Certifications</div>'+
+      '<div class="resume-item-body">AWS Certified Cloud Practitioner — Amazon Web Services, 2026</div>'+
+    '</div>'+
+  '</div>';
+}
+
+function buildCerts(){
+  return '<div class="certs-grid">'+
+    '<div class="cert-card">'+
+      '<div class="cert-seal">☁️</div>'+
+      '<div><div class="cert-name">AWS Certified Cloud Practitioner</div>'+
+      '<div class="cert-org">Amazon Web Services</div>'+
+      '<div class="cert-year">2026 · EC2 · S3 · Lambda · RDS · IAM</div></div>'+
+    '</div>'+
+    '<div class="cert-card" style="opacity:.6;cursor:default;">'+
+      '<div class="cert-seal">📚</div>'+
+      '<div><div class="cert-name">More Coming Soon</div>'+
+      '<div class="cert-org">Stay tuned</div>'+
+      '<div class="cert-year">In progress...</div></div>'+
+    '</div>'+
+  '</div>';
+}
+
+function buildContact(){
+  return '<div class="contact-body">'+
+    '<div class="contact-form">'+
+      '<div class="cf-row"><input class="cf-field" placeholder="Your Name"/><input class="cf-field" type="email" placeholder="Your Email"/></div>'+
+      '<input class="cf-field" placeholder="Subject"/>'+
+      '<textarea class="cf-field" rows="4" placeholder="Your Message..."></textarea>'+
+      '<button class="cf-send" onclick="showNotif(\'Contact\',\'Message sent! Sourav will reply soon.\',\'✉️\')">Send Message →</button>'+
+    '</div>'+
+    '<div class="contact-links-grid">'+
+      '<a class="c-link-card" href="mailto:redsouravsubham@gmail.com"><span class="c-link-icon">✉️</span><div><div class="c-link-label">Email</div><div class="c-link-val">redsouravsubham@gmail.com</div></div></a>'+
+      '<a class="c-link-card" href="tel:+918619081417"><span class="c-link-icon">📞</span><div><div class="c-link-label">Phone</div><div class="c-link-val">+91 86190 81417</div></div></a>'+
+      '<a class="c-link-card" href="https://github.com/Sourav93-subh" target="_blank"><span class="c-link-icon">🐙</span><div><div class="c-link-label">GitHub</div><div class="c-link-val">Sourav93-subh</div></div></a>'+
+      '<div class="c-link-card"><span class="c-link-icon">📍</span><div><div class="c-link-label">Location</div><div class="c-link-val">Bhopal, India</div></div></div>'+
+    '</div>'+
+  '</div>';
+}
+
+/* ── TERMINAL ── */
+var termHistory=[], termPos=-1;
+var termCmds={
+  help:'<span class="t-cyan">Available commands:</span>\n  <span class="t-yellow">about</span>        — About Sourav\n  <span class="t-yellow">skills</span>       — Tech skills\n  <span class="t-yellow">projects</span>     — All projects\n  <span class="t-yellow">experience</span>   — Work history\n  <span class="t-yellow">resume</span>       — Open resume\n  <span class="t-yellow">contact</span>      — Open contact\n  <span class="t-yellow">github</span>       — Open GitHub\n  <span class="t-yellow">clear</span>        — Clear terminal\n  <span class="t-yellow">whoami</span>       — Who is running this?\n  <span class="t-yellow">date</span>         — Current date',
+  about:'<span class="t-cyan">Sourav Subham</span> — Software & ML Engineer\nVIT University · B.Tech CSE · 2026\nBhopal, India · redsouravsubham@gmail.com\n<span class="t-green">Status:</span> Open to opportunities',
+  skills:'<span class="t-cyan">SKILLS</span>\n<span class="t-yellow">Languages:</span>  Python · JavaScript · SQL · Java\n<span class="t-yellow">Frontend:</span>   React.js · HTML5 · CSS3\n<span class="t-yellow">Backend:</span>    Node.js · Flask · REST APIs\n<span class="t-yellow">AI/ML:</span>      TensorFlow · Scikit-learn · CNN\n<span class="t-yellow">Cloud:</span>      AWS EC2/S3/Lambda · Docker',
+  projects:'<span class="t-cyan">PROJECTS</span>\n<span class="t-green">1.</span> AI Trip Planner     → <span class="t-blue">https://ai-trip-planner-ten-sandy.vercel.app</span>\n<span class="t-green">2.</span> MployCheck         → <span class="t-blue">github.com/Sourav93-subh/mploychek-intern-challenge</span>\n<span class="t-green">3.</span> Fraud Detector     → AUC-ROC 0.97 | 94% Precision\n<span class="t-green">4.</span> Plant Disease AI   → 86% Accuracy | 38 Classes\n<span class="t-green">5.</span> Real-Time Chat     → 50+ users | <100ms latency',
+  experience:'<span class="t-cyan">EXPERIENCE</span>\n<span class="t-yellow">2026</span>  Technology Intern @ Decouple AI\n       40% efficiency ↑ | 3 sprints delivered\n<span class="t-yellow">2025</span>  Web Dev Intern @ Unified Mentor\n<span class="t-yellow">2024</span>  Lead, Coding Dept — Robotics Club VIT\n       10+ members | 20+ mentored',
+  resume:'<span class="t-green">Opening Resume window...</span>',
+  contact:'<span class="t-green">Opening Contact window...</span>',
+  github:'<span class="t-green">Opening GitHub...</span>',
+  whoami:'<span class="t-cyan">root@sourav-os</span> — You are exploring Sourav Subham\'s portfolio OS\n<span class="t-yellow">Tip:</span> Try \'siri\' or use the Dock to navigate',
+  date:'',
+};
+
+function buildTerminal(){
+  return '<div class="terminal-body">'+
+    '<div class="terminal-output" id="t-out">'+
+      '<div class="t-line"><span class="t-green">Welcome to Sourav OS Terminal</span></div>'+
+      '<div class="t-line t-output">Type <span class="t-yellow">help</span> to see available commands.</div>'+
+      '<div class="t-line">&nbsp;</div>'+
+    '</div>'+
+    '<div class="terminal-input-row">'+
+      '<span class="t-input-prompt">sourav@portfolio:~$</span>'+
+      '<input class="t-input" id="t-input" placeholder=" " onkeydown="handleTermInput(event)" autocomplete="off"/>'+
+    '</div>'+
+  '</div>';
+}
+
+function initTerminal(){
+  var inp=document.getElementById('t-input');
+  if(inp) inp.focus();
+}
+
+window.handleTermInput=function(e){
+  var inp=document.getElementById('t-input');
+  var out=document.getElementById('t-out');
+  if(!inp||!out) return;
+  if(e.key==='ArrowUp'){e.preventDefault();if(termPos<termHistory.length-1){termPos++;inp.value=termHistory[termHistory.length-1-termPos];}return;}
+  if(e.key==='ArrowDown'){e.preventDefault();if(termPos>0){termPos--;inp.value=termHistory[termHistory.length-1-termPos];}else{termPos=-1;inp.value='';}return;}
+  if(e.key!=='Enter') return;
+  var cmd=inp.value.trim().toLowerCase(); inp.value=''; termPos=-1;
+  if(cmd) termHistory.push(cmd);
+  var prompt='<div class="t-line"><span class="t-prompt">sourav@portfolio:~$</span> <span class="t-cmd">'+cmd+'</span></div>';
+  out.innerHTML+=prompt;
+  if(!cmd){out.scrollTop=9999;return;}
+  if(cmd==='clear'){out.innerHTML='';return;}
+  if(cmd==='date'){out.innerHTML+='<div class="t-line t-output">'+new Date().toString()+'</div>';out.scrollTop=9999;return;}
+  if(termCmds[cmd]!==undefined){
+    out.innerHTML+='<div class="t-line t-output">'+termCmds[cmd]+'</div>';
+    if(cmd==='resume') setTimeout(function(){openApp('resume');},300);
+    if(cmd==='contact') setTimeout(function(){openApp('contact');},300);
+    if(cmd==='github') setTimeout(function(){window.open('https://github.com/Sourav93-subh','_blank');},300);
+  } else {
+    out.innerHTML+='<div class="t-line t-error">command not found: '+cmd+' — try \'help\'</div>';
+  }
+  out.innerHTML+='<div class="t-line">&nbsp;</div>';
+  out.scrollTop=9999;
+};
+
+/* ── SIRI ── */
+var siriHist=[]; // kept for compat
+var SIRI_CTX="You are Siri, the AI assistant built into Sourav Subham's macOS-inspired portfolio OS. You're friendly, concise, and helpful.\n\nFull info about Sourav:\nName: Sourav Subham | Role: Software & ML Engineer | University: VIT University Bhopal | Degree: B.Tech CSE | Graduating: 2026 | Location: Bhopal, India | Email: redsouravsubham@gmail.com | Phone: +91 8619081417 | GitHub: Sourav93-subh\n\nEXPERIENCE:\n- Technology Intern @ Decouple AI (Jan-Mar 2026): 2 AI Chrome extensions (40% task reduction), AI API integration (30% efficiency boost), 25% latency reduction, 3 Agile sprints\n- Web Dev Intern @ Unified Mentor (Dec 2024-Feb 2025): React.js + Node.js apps, RESTful APIs\n- Lead Coding Dept @ Robotics Club VIT (Oct 2023-Dec 2024): 10+ members, 20+ mentored, 35% completion boost, 5+ workshops\n\nPROJECTS:\n1. AI Trip Planner — Live: https://ai-trip-planner-ten-sandy.vercel.app | GitHub: https://github.com/Sourav93-subh/AI-Trip-Planner | React.js, AI APIs, Vercel\n2. MployCheck — GitHub: https://github.com/Sourav93-subh/mploychek-intern-challenge | JS, Node.js, REST API\n3. Credit Card Fraud Detector — 284K+ transactions, 94% precision, AUC-ROC 0.97 | Python, Scikit-learn\n4. Plant Disease Detector — 38 classes, 54K+ images, 86% accuracy | React.js, Flask, TensorFlow\n5. Real-Time Chat — 50+ users, JWT, <100ms latency | Node.js, Socket.IO\n\nSKILLS: Python, JS, React, Flask, Node, TensorFlow, Scikit-learn, AWS, Docker, SQL, Git\nCERTS: AWS Certified Cloud Practitioner 2026\n\nWhen users say 'open X' or 'show X', mention they can click the Dock icon. Be conversational and keep responses under 3-4 sentences unless detail is requested.";
+
+function buildSiri(){
+  var hour=new Date().getHours();
+  var greet=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  return '<div class="siri-body">'+
+    '<div class="siri-orb"><div class="siri-orb-inner">🔮</div></div>'+
+    '<div class="siri-greeting">'+greet+', I\'m Siri AI!</div>'+
+    '<div class="siri-sub">Your personal assistant for Sourav\'s portfolio</div>'+
+    '<div class="siri-suggestions">'+
+      '<span class="siri-sug" onclick="siriAsk(\'Tell me about Sourav\')">About Sourav</span>'+
+      '<span class="siri-sug" onclick="siriAsk(\'Show me his projects\')">Projects</span>'+
+      '<span class="siri-sug" onclick="siriAsk(\'What are his skills?\')">Skills</span>'+
+      '<span class="siri-sug" onclick="siriAsk(\'Is he available to hire?\')">Hire?</span>'+
+    '</div>'+
+    '<div class="siri-msgs" id="siri-msgs"></div>'+
+    '<div class="siri-input-row">'+
+      '<input class="siri-inp" id="siri-inp" placeholder="Ask me anything about Sourav..." onkeydown="if(event.key===\'Enter\')siriSend()"/>'+
+      '<button class="siri-send-btn" onclick="siriSend()">↑</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function initSiri(){
+  var inp=document.getElementById('siri-inp');
+  if(inp) inp.focus();
+}
+
+window.siriAsk=function(q){var i=document.getElementById('siri-inp');if(i){i.value=q;siriSend();}};
+
+/* ── LOCAL SMART AI (no API key needed) ── */
+var KB = [
+  {k:['who is','about sourav','tell me','introduce','yourself'],
+   r:"I'm Sourav Subham — a Software & ML Engineer and B.Tech CSE student at VIT University (Class of 2026), based in Bhopal, India. He builds production-grade AI apps, full-stack web systems, and automation tools. He's currently open to opportunities! 🚀"},
+  {k:['skill','tech','know','stack','language','framework','tool'],
+   r:"Sourav's tech arsenal: 🐍 Python · ⚛️ React.js · 🟨 JavaScript · 🧠 TensorFlow · 🔬 Scikit-learn · ⚗️ Flask · 🟢 Node.js · ☁️ AWS (EC2/S3/Lambda/RDS) · 🐳 Docker · 🗄️ SQL. He's especially strong in ML/AI and full-stack development."},
+  {k:['project','build','made','work','ship'],
+   r:"Sourav has shipped 5 projects: 🗺️ AI Trip Planner (live!), ✅ MployCheck (automation), 💳 Fraud Detector (94% precision, AUC-ROC 0.97), 🌿 Plant Disease AI (86% accuracy, 38 classes), 💬 Real-Time Chat App (50+ users). Click Projects in the Dock to explore them!"},
+  {k:['trip planner','trip','travel','itinerary'],
+   r:"AI Trip Planner is a live React.js app that generates personalised travel itineraries using AI. It's deployed on Vercel. 🌐 Visit: https://ai-trip-planner-ten-sandy.vercel.app — or click the Projects app to explore it!"},
+  {k:['mploycheck','mploy','employment','verify','intern challenge'],
+   r:"MployCheck is an employment verification platform with automated credential checks and intelligent workflow processing. Built for the Decouple AI intern challenge. GitHub: https://github.com/Sourav93-subh/mploychek-intern-challenge"},
+  {k:['fraud','credit card','transaction','smote','random forest','classification'],
+   r:"The Credit Card Fraud Detector is an ML system trained on 284,000+ transactions. It achieved 94% precision and an AUC-ROC of 0.97 using Logistic Regression + Random Forest with SMOTE oversampling to fix class imbalance. 💳"},
+  {k:['plant','disease','leaf','cnn','tensorflow','detection'],
+   r:"The Plant Disease Detector is a full-stack AI app (React.js + Flask) that classifies 38 plant disease types in real-time. Trained on 54,000+ PlantVillage images with a CNN, achieving 86% accuracy — improved 12% via hyperparameter tuning. 🌿"},
+  {k:['chat','real time','socket','websocket','messaging'],
+   r:"The Real-Time Chat App supports 50+ concurrent users across multiple rooms with JWT auth and message latency under 100ms. Features private messaging and real-time notifications built with Node.js + Socket.IO. 💬"},
+  {k:['experience','intern','work','job','decouple','company'],
+   r:"Sourav's experience: 🔵 Tech Intern @ Decouple AI (Jan–Mar 2026) — 2 AI Chrome extensions, 40% task reduction. 🟣 Web Dev Intern @ Unified Mentor (Dec 2024–Feb 2025). 🟢 Lead, Coding Dept @ VIT Robotics Club (Oct 2023–Dec 2024) — led 10+ members, mentored 20+."},
+  {k:['decouple','ai chrome','extension','automation','pipeline'],
+   r:"At Decouple AI, Sourav engineered 2 AI-powered Chrome extensions that cut manual task time by 40%, integrated AI APIs into automation pipelines (30% efficiency boost), and reduced response latency by 25%. He delivered across 3 Agile sprints on time. 🔥"},
+  {k:['aws','cloud','certified','certification','ec2','s3','lambda'],
+   r:"Sourav holds the AWS Certified Cloud Practitioner certification (2026) — covering EC2, S3, Lambda, RDS, IAM, security best practices, and cost optimization. ☁️"},
+  {k:['education','university','vit','degree','study','college'],
+   r:"Sourav is pursuing a B.Tech in Computer Science at VIT University, Bhopal (Nov 2022 – Present, graduating 2026). His coursework includes DSA, DBMS, OS, Computer Networks, and Machine Learning."},
+  {k:['hire','available','open','job','opportunity','recruit','employ'],
+   r:"Yes! Sourav is actively open to Software Engineering and ML Engineering roles. He brings hands-on experience in AI, full-stack development, and cloud deployment. Reach him at redsouravsubham@gmail.com or +91 86190 81417. 🤝"},
+  {k:['contact','email','phone','reach','connect','linkedin'],
+   r:"📧 redsouravsubham@gmail.com | 📞 +91 86190 81417 | 🐙 github.com/Sourav93-subh | 📍 Bhopal, India. Click the Contact app in the Dock to send a message directly!"},
+  {k:['github','repo','repository','code','source'],
+   r:"Sourav's GitHub: github.com/Sourav93-subh — 26 repositories and growing! His pinned projects include AI Trip Planner and MployCheck. Click the GitHub icon in the Dock to visit directly. 🐙"},
+  {k:['robotics','club','lead','mentor','team','leadership'],
+   r:"Sourav was Lead of the Coding Department at VIT's Robotics Club (Oct 2023–Dec 2024). He directed 10+ members on distributed systems and robotics projects, mentored 20+ students (raising completion by 35%), and ran 5+ technical workshops. 🤖"},
+  {k:['machine learning','ml','deep learning','ai','neural','model'],
+   r:"Sourav has strong ML/AI experience — CNN for image classification, Random Forest + SMOTE for fraud detection, and integration of AI APIs into production Chrome extensions. His tools: TensorFlow, Scikit-learn, Pandas, NumPy, Matplotlib. 🧠"},
+  {k:['open','show','launch','go to','navigate'],
+   r:"Sure! Use the Dock at the bottom to open any app — Projects 🚀, Skills ⚡, Experience 💼, Resume 📄, or press ⌘+Space for Spotlight Search to find anything instantly!"},
+  {k:['location','where','india','bhopal','kota','rajasthan'],
+   r:"Sourav is based in Bhopal, India (originally from Kota, Rajasthan). He's open to remote and on-site opportunities. 📍"},
+  {k:['hello','hi','hey','good','morning','afternoon','evening'],
+   r:"Hello! 👋 I'm Siri AI, Sourav's personal assistant. I can tell you about his skills, projects, experience, or help you navigate the OS. What would you like to know?"},
+  {k:['thank','thanks','great','awesome','nice','cool'],
+   r:"You're welcome! 😊 Feel free to ask anything else about Sourav. You can also explore the apps in the Dock — each one has detailed info!"},
+  {k:['terminal','command'],
+   r:"Open the Terminal app (>_ in the Dock) and try commands like: help, about, skills, projects, experience, github. It's a fully working developer terminal! 💻"},
+];
+
+function siriMatch(q){
+  var ql=q.toLowerCase();
+  for(var i=0;i<KB.length;i++){
+    for(var j=0;j<KB[i].k.length;j++){
+      if(ql.includes(KB[i].k[j])) return KB[i].r;
+    }
+  }
+  return "Great question! Sourav is a Software & ML Engineer at VIT University (2026), skilled in React.js, Python, TensorFlow, and AWS. He's built AI apps, ML systems, and full-stack projects. Try asking about his projects, skills, or experience — or click any app in the Dock! 💡";
+}
+
+window.siriSend=function(){
+  var inp=document.getElementById('siri-inp');
+  var msgs=document.getElementById('siri-msgs');
+  if(!inp||!msgs) return;
+  var q=inp.value.trim(); if(!q) return; inp.value='';
+  msgs.innerHTML+='<div class="siri-msg user">'+q.replace(/</g,'&lt;')+'</div>';
+  msgs.scrollTop=9999;
+  var think=document.createElement('div');think.className='siri-msg bot';
+  think.innerHTML='<div class="siri-think"><div class="s-dot"></div><div class="s-dot"></div><div class="s-dot"></div></div>';
+  msgs.appendChild(think);msgs.scrollTop=9999;
+  setTimeout(function(){
+    think.innerHTML=siriMatch(q);
+    msgs.scrollTop=9999;
+  }, 600 + Math.random()*400);
+};
+
+function buildSettings(){
+  return '<div class="win-scroll"><div style="padding:0 4px">'+
+    '<div class="sec-lbl">Appearance</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;">'+
+      '<div onclick="document.getElementById(\'desktop\').style.background=\'radial-gradient(ellipse at 20% 0%,rgba(10,132,255,.15),transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(191,90,242,.12),transparent 50%),linear-gradient(160deg,#0f0c29,#302b63,#24243e)\'" style="background:linear-gradient(160deg,#0f0c29,#302b63,#24243e);border-radius:10px;height:60px;cursor:pointer;border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;">Galaxy</div>'+
+      '<div onclick="document.getElementById(\'desktop\').style.background=\'radial-gradient(ellipse at 20% 0%,rgba(52,211,153,.1),transparent 50%),linear-gradient(160deg,#001a0f,#003320,#001a10)\'" style="background:linear-gradient(160deg,#001a0f,#003320);border-radius:10px;height:60px;cursor:pointer;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;">Forest</div>'+
+      '<div onclick="document.getElementById(\'desktop\').style.background=\'radial-gradient(ellipse at 50% 0%,rgba(255,59,48,.12),transparent 50%),linear-gradient(160deg,#1a0808,#2a0f0f,#1a0808)\'" style="background:linear-gradient(160deg,#1a0808,#2a0f0f);border-radius:10px;height:60px;cursor:pointer;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;">Ember</div>'+
+      '<div onclick="document.getElementById(\'desktop\').style.background=\'#1c1c1e\'" style="background:#1c1c1e;border-radius:10px;height:60px;cursor:pointer;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;">Midnight</div>'+
+    '</div>'+
+    '<div class="sec-lbl">Accent Color</div>'+
+    '<div style="display:flex;gap:8px;margin-bottom:20px;">'+
+      ['var(--blue)','var(--purple)','var(--green)','var(--orange)','var(--red)','var(--cyan)'].map(function(c){
+        return '<div onclick="document.documentElement.style.setProperty(\'--blue\',\''+c+'\')" style="width:28px;height:28px;border-radius:50%;background:'+c+';cursor:pointer;transition:transform .15s;box-shadow:0 2px 8px rgba(0,0,0,.3);" onmouseover="this.style.transform=\'scale(1.2)\'" onmouseout="this.style.transform=\'\'"></div>';
+      }).join('')+
+    '</div>'+
+    '<div class="sec-lbl">Quick Actions</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'+
+      '<button onclick="toggleSpotlight()" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px;font-size:.72rem;font-weight:600;color:var(--text);cursor:pointer;">⌘ Spotlight Search</button>'+
+      '<button onclick="showNotif(\'System\',\'All notifications cleared!\',\'🔔\')" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px;font-size:.72rem;font-weight:600;color:var(--text);cursor:pointer;">🔔 Clear Notifications</button>'+
+    '</div>'+
+  '</div></div>';
+}
+
+/* ── SPOTLIGHT ── */
+var SPOT_ITEMS=[
+  {icon:'👤',title:'About Me',sub:'Personal info, timeline, stats',action:function(){openApp('about');}},
+  {icon:'🚀',title:'Projects',sub:'AI Trip Planner, Fraud Detector, more',action:function(){openApp('projects');}},
+  {icon:'⚡',title:'Skills',sub:'React, Python, TensorFlow, AWS',action:function(){openApp('skills');}},
+  {icon:'💼',title:'Experience',sub:'Decouple AI, Unified Mentor, Robotics Club',action:function(){openApp('experience');}},
+  {icon:'📄',title:'Resume',sub:'View full resume',action:function(){openApp('resume');}},
+  {icon:'🏅',title:'Certifications',sub:'AWS Cloud Practitioner 2026',action:function(){openApp('certifications');}},
+  {icon:'✉️',title:'Contact',sub:'redsouravsubham@gmail.com',action:function(){openApp('contact');}},
+  {icon:'🔮',title:'Siri AI',sub:'Ask me anything about Sourav',action:function(){openApp('siri');}},
+  {icon:'>_',title:'Terminal',sub:'Developer terminal',action:function(){openApp('terminal');}},
+  {icon:'🐙',title:'GitHub',sub:'github.com/Sourav93-subh',action:function(){window.open('https://github.com/Sourav93-subh','_blank');}},
+  {icon:'🗺️',title:'AI Trip Planner',sub:'Live project · vercel.app',action:function(){window.open('https://ai-trip-planner-ten-sandy.vercel.app','_blank');}},
+  {icon:'✅',title:'MployCheck',sub:'GitHub project',action:function(){window.open('https://github.com/Sourav93-subh/mploychek-intern-challenge','_blank');}},
+];
+var spotSel=0;
+
+function toggleSpotlight(){
+  var s=document.getElementById('spotlight');
+  var show=s.classList.toggle('show');
+  if(show){document.getElementById('spot-inp').value='';spotSearch('');setTimeout(function(){document.getElementById('spot-inp').focus();},50);}
+}
+function closeSpotlight(e){if(e.target===document.getElementById('spotlight'))document.getElementById('spotlight').classList.remove('show');}
+
+function spotSearch(q){
+  var items=SPOT_ITEMS.filter(function(i){return !q||i.title.toLowerCase().includes(q.toLowerCase())||i.sub.toLowerCase().includes(q.toLowerCase());});
+  var html='<div class="sr-section"><div class="sr-header">Applications & Actions</div>'+
+    items.map(function(item,i){
+      return '<div class="sr-item'+(i===0?' selected':'')+'" onclick="spotRun('+SPOT_ITEMS.indexOf(item)+')">'+
+        '<span class="sr-item-icon">'+item.icon+'</span>'+
+        '<div class="sr-item-info"><div class="sr-item-title">'+item.title+'</div><div class="sr-item-sub">'+item.sub+'</div></div>'+
+      '</div>';
+    }).join('')+
+  '</div>';
+  document.getElementById('spot-results').innerHTML=html;
+  spotSel=0;
+}
+function spotRun(i){SPOT_ITEMS[i].action();document.getElementById('spotlight').classList.remove('show');}
+function spotKey(e){
+  var items=document.querySelectorAll('.sr-item');
+  if(e.key==='ArrowDown'){e.preventDefault();items[spotSel]&&items[spotSel].classList.remove('selected');spotSel=Math.min(spotSel+1,items.length-1);items[spotSel]&&items[spotSel].classList.add('selected');}
+  else if(e.key==='ArrowUp'){e.preventDefault();items[spotSel]&&items[spotSel].classList.remove('selected');spotSel=Math.max(spotSel-1,0);items[spotSel]&&items[spotSel].classList.add('selected');}
+  else if(e.key==='Enter'){var sel=document.querySelector('.sr-item.selected');if(sel){var idx=Array.from(document.querySelectorAll('.sr-item')).indexOf(sel);var q=document.getElementById('spot-inp').value;var filtered=SPOT_ITEMS.filter(function(i){return !q||i.title.toLowerCase().includes(q.toLowerCase())||i.sub.toLowerCase().includes(q.toLowerCase());});if(filtered[idx]){filtered[idx].action();document.getElementById('spotlight').classList.remove('show');}}}
+  else if(e.key==='Escape'){document.getElementById('spotlight').classList.remove('show');}
+}
+
+/* ── KEYBOARD SHORTCUTS ── */
+document.addEventListener('keydown',function(e){
+  if((e.metaKey||e.ctrlKey)&&e.key===' '){e.preventDefault();toggleSpotlight();}
+});
+
+/* ── DOCK BOUNCE ── */
+document.querySelectorAll('.dock-item').forEach(function(item){
+  item.addEventListener('mousedown',function(){
+    item.style.transform='translateY(-18px) scale(1.25)';
+    setTimeout(function(){item.style.transform='';},200);
+  });
+});
+
+// Expose for template string workaround
+var greetMap={morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening'};
+</script>
+
+<div id="mob" style="display:none;position:fixed;inset:0;background:#020408;z-index:99998;
+flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;font-family:-apple-system,sans-serif;">
+<div style="font-size:3.5rem;margin-bottom:1.5rem;">💻</div>
+<div style="font-size:1.4rem;font-weight:700;color:#f1f5f9;margin-bottom:.75rem;">Sourav OS</div>
+<div style="font-size:.92rem;color:#94a3b8;line-height:1.75;max-width:300px;margin-bottom:2rem;">
+Designed for desktop. Open on a laptop or desktop for the full OS experience.</div>
+<button onclick="document.getElementById('mob').style.display='none'"
+style="background:linear-gradient(135deg,#0a84ff,#bf5af2);color:#fff;border:none;
+border-radius:10px;padding:12px 28px;font-size:.88rem;font-weight:700;cursor:pointer;">
+Continue Anyway →</button>
+</div>
+<script>if(window.innerWidth<768)document.getElementById('mob').style.display='flex';</script>
+</body>
+</html>
